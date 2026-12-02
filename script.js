@@ -200,7 +200,7 @@ function drawNotes(boxProgress, textProgress) {
     const paddingY = 45 * scale;
     const maxTextWidth = boxWidth - (80 * scale);
 
-    const lines = wrapText(ctx, fullText, marginX + paddingX + (20 * scale), currentY + paddingY, maxTextWidth, fontSize * 1.5);
+    const lines = fullText.split(/\r\n|\r|\n/).flatMap(line => wrapText(ctx, line, marginX + paddingX + (20 * scale), currentY + paddingY, maxTextWidth, fontSize * 1.5));
     const totalLines = lines.length;
     
     lines.forEach((line, index) => {
