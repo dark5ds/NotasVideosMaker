@@ -1,5 +1,5 @@
 /* =========================================================
-   GEEKSTORM VIDEO NOTES - FIXED & GLASS EDITION
+   GEEKSTORM VIDEO NOTES - FINAL FIXED (THEME COLORS)
    ========================================================= */
 
 let renderPending = false;
@@ -24,9 +24,9 @@ const THEMES = {
 };
 
 const canvas = document.getElementById('ltCanvas');
-const ctx = canvas.getContext('2d', { alpha: true }); // Permite transparência real
+const ctx = canvas.getContext('2d', { alpha: true });
 
-// Inputs - APENAS os que existem no HTML atual
+// Inputs
 const noteTextInput = document.getElementById('noteText');
 const resolutionInput = document.getElementById('resolution');
 const logoInput = document.getElementById('logoInput');
@@ -44,8 +44,28 @@ const resBadge = document.getElementById('resBadge');
 let cachedLogoCanvas = null;
 
 /* =========================================================
-   FUNÇÕES DE SUPORTE
+   FUNÇÕES AUXILIARES (COM CONVERSÃO DE COR)
    ========================================================= */
+
+// Função essencial para criar o efeito "Glass" com a cor do tema
+function hexToRgba(hex, alpha) {
+    let r = 0, g = 0, b = 0;
+    if (hex.length === 4) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+        if (hex.length === 4) {
+            r = (r >> 8) | (r << 4) & 0xff;
+            g = (g >> 4) | (g << 4) & 0xff;
+            b = (b >> 8) | (b << 4) & 0xff;
+        }
+    } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+    }
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
@@ -57,9 +77,9 @@ function roundRect(ctx, x, y, width, height, radius) {
     ctx.lineTo(x + width, y + height - radius);
     ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
     ctx.lineTo(x + radius, y + height);
-    ctx.quadraticCurveTo(x, y, x + radius, y + height - radius);
+    ctx.quadraticCurveTo(x, y + height, x + radius, y + height - radius);
     ctx.lineTo(x, y, x + radius, y);
-    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.quadraticCurveTo(x, y, x + radius, y + radius);
     ctx.closePath();
 }
 
@@ -67,7 +87,6 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     const words = text.split(' ');
     let line = '';
     const lines = [];
-
     for (let n = 0; n < words.length; n++) {
         let testLine = line + words[n] + ' ';
         let metrics = ctx.measureText(testLine);
@@ -114,7 +133,7 @@ function loadLogo(path) {
 }
 
 /* =========================================================
-   MOTOR DE RENDERIZAÇÃO (A MÁGICA)
+   MOTOR DE RENDERIZAÇÃO
    ========================================================= */
 
 function getAnimationProgress(elapsedMs) {
@@ -136,61 +155,56 @@ function drawNotes(boxProgress, textProgress) {
     const H = canvas.height;
     const scale = W / 1920;
     
-    // MUITO IMPORTANTE: Limpar o canvas para manter transparência
     ctx.clearRect(0, 0, W, H);
 
     const fullText = noteTextInput.value.trim() || "Escreve algo aqui...";
     const fontSize = parseInt(fontSizeInput.value) * scale;
     
-    // Configuração da Caixa de Notas (Estilo Glassmorphism)
     const marginX = 80 * scale;
     const marginY = 60 * scale;
     const boxWidth = W - (marginX * 2);
     const boxHeight = 180 * scale;
     
-    // Animação de subida (Slide Up)
-    const startY = H + 100;
+    const startY = H; 
     const endY = H - boxHeight - marginY;
-    const currentY = startY + (endY - startY) * (1 - boxProgress);
+    const currentY = startY + (endY - startY) * boxProgress;
 
-    // 1. Desenhar a Caixa "Glass" (Fundo Semi-transparente + Blur simulado)
+    // 1. Desenhar a Caixa "Glass" (AGORA COM A COR DO TEMA!)
     ctx.save();
     ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
     ctx.shadowBlur = 30 * scale;
     ctx.shadowOffsetY = 15 * scale;
     
-    // O efeito "Glass" vem desta cor RGBA com baixo alpha e a cor do tema
-    ctx.fillStyle = `rgba(15, 19, 26, 0.7)`; 
+    // USAMOS A COR DARK DO TEMA COM TRANSPARÊNCIA PARA O EFEITO GLASS
+    ctx.fillStyle = hexToRgba(COLOR_BLUE_DARK, 0.75); 
     roundRect(ctx, marginX, currentY, boxWidth, boxHeight, 25 * scale);
     ctx.fill();
     
-    // Borda fina elegante para o efeito de vidro
-    ctx.strokeStyle = `rgba(255, 255, 255, 0.1)`;
+    // Borda fina elegante (Glass look)
+    ctx.strokeStyle = `rgba(255, 255, 255, 0.15)`;
     ctx.lineWidth = 2 * scale;
     ctx.stroke();
     ctx.restore();
 
-    // 2. Detalhe de Cor (Accent Stripe)
+    // 2. Detalhe de Cor (Accent Stripe) - Usa o amarelo do tema
     ctx.fillStyle = COLOR_YELLOW;
     roundRect(ctx, marginX, currentY, 15 * scale, boxHeight, 25 * scale);
     ctx.fill();
 
-    // 3. Renderização do Texto (com Wrap e Typewriter)
+    // 3. Texto (Typewriter)
     ctx.fillStyle = COLOR_WHITE;
     ctx.font = `600 ${fontSize}px "Segoe UI", sans-serif`;
     ctx.textBaseline = 'top';
 
     const paddingX = 50 * scale;
     const paddingY = 45 * scale;
-    const maxTextWidth = boxWidth - (80 * scale); // Espaço para o logo
+    const maxTextWidth = boxWidth - (80 * scale);
 
     const lines = wrapText(ctx, fullText, marginX + paddingX + (20 * scale), currentY + paddingY, maxTextWidth, fontSize * 1.5);
     const totalLines = lines.length;
     
     lines.forEach((line, index) => {
-        // Lógica de escrita letra a letra (simulada por linha para performance e elegância)
         const lineOpacity = index < Math.floor(textProgress * totalLines) ? 1 : (textProgress * totalLines - index) > 0 ? textProgress * totalLines - index : 0;
-        
         if (lineOpacity > 0) {
             ctx.globalAlpha = Math.min(lineOpacity, 1);
             ctx.fillText(line, marginX + paddingX + (20 * scale), currentY + paddingY + (index * fontSize * 1.6));
@@ -199,7 +213,7 @@ function drawNotes(boxProgress, textProgress) {
 
     ctx.globalAlpha = 1.0;
 
-    // 4. Logo do Canal
+    // 4. Logo
     if (cachedLogoCanvas) {
         const logoSize = 80 * scale;
         const logoX = marginX + boxWidth - logoSize - 30 * scale;
@@ -271,7 +285,7 @@ recordVideoBtn.addEventListener('click', () => {
     recordVideoBtn.textContent = '🔴 A gravar...';
     const stream = canvas.captureStream(30);
     const chunks = [];
-    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
     
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
@@ -285,7 +299,8 @@ recordVideoBtn.addEventListener('click', () => {
     recorder.start();
     const startTime = performance.now();
     function recordStep(now) {
-        if (now - startTime <= ANIM_DURATION_MS) {
+        const elapsed = now - startTime;
+        if (elapsed <= ANIM_DURATION_MS) {
             const prog = getAnimationProgress(now - startTime);
             drawNotes(prog.boxProgress, prog.textProgress);
             requestAnimationFrame(recordStep);
@@ -308,3 +323,4 @@ downloadPngBtn.addEventListener('click', () => {
 
 applyTheme('default');
 scheduleDraw();
+
