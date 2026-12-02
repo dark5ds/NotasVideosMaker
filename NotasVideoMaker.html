@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeekStorm - Video Notes Maker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- CAMADA DE FUNDO (Mantida para manter a identidade visual) -->
+    <div class="brick-wall-container">
+        <script>
+            const container = document.querySelector('.brick-wall-container');
+            for (let i = 0; i < 30; i++) {
+                const row = document.createElement('div');
+                row.className = 'brick-row';
+                for (let j = 0; j < 25; j++) {
+                    const brick = document.createElement('div');
+                    brick.className = 'brick';
+                    row.appendChild(brick);
+                }
+                container.appendChild(row);
+            }
+        </script>
+        <div class="blue-lighting"></div>
+        <div class="lightning-flash"></div>
+        <div class="bolt bolt-left"></div>
+        <div class="bolt bolt-right"></div>
+    </div>
+
+    <!-- CAMADA DE INTERFACE -->
+    <div class="main-wrapper">
+        <header>
+            <h1 id="mainTitle">GeekStorm Video Notes</h1>
+            <p>Cria notas animadas para os teus episódios</p>
+        </header>
+
+        <div class="container">
+            <div class="preview-wrapper">
+                <canvas id="ltCanvas" width="1920" height="1080"></canvas>
+                <span class="badge-preview" id="resBadge">1920x1080 (Full HD)</span>
+            </div>
+
+            <div class="action-buttons">
+                <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (7s)</button>
+                <button type="button" class="btn-primary" id="recordVideoBtn">🎥 Gravar Vídeo (.webm)</button>
+                <button type="button" class="btn-outline" id="downloadPngBtn">🖼️ PNG Estático</button>
+            </div>
+            <p class="status-msg" id="statusMsg"></p>
+
+            <div class="controls">
+                <!-- O Coração do Editor: O Texto da Nota -->
+                <div class="input-group full-width">
+                    <label>Texto da Nota (Podes usar várias linhas)</label>
+                    <textarea id="noteText" placeholder="Escreve aqui o que deve aparecer no vídeo..." style="background-color: #0f131a; border: 1px solid #374151; color: white; padding: 10px; border-radius: 8px; outline: none; width: 100%; min-height: 100px; font-family: 'Segoe UI', sans-serif; resize: vertical;"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Tema (Podcast)</label>
+                    <select id="podcastSelect">
+                        <option value="default">GeekStorm (Padrão)</option>
+                        <option value="gs_podcast">GS - o Podcast</option>
+                        <option value="fora_consola">Fora da Consola</option>
+                        <option value="ficha_tecnica">Ficha Técnica</option>
+                        <option value="ntsc">NTSC</option>
+                        <option value="discussio_dorayakis">Discussão e Dorayakis</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Resolução</label>
+                    <select id="resolution">
+                        <option value="1080">1080p (Full HD)</option>
+                        <option value="720">720p (HD)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Logo do Canal</label>
+                    <input type="file" id="logoInput" accept="image/*">
+                </div>
+
+                <div class="input-group">
+                    <label>Tamanho da Fonte: <span id="fontSizeVal">40px</span></label>
+                    <input type="range" id="fontSizeInput" min="20" max="100" value="40">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
