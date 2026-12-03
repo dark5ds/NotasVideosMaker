@@ -193,7 +193,8 @@ function drawNotes(boxProgress, textProgress) {
 
     // 3. Texto (Typewriter)
     ctx.fillStyle = COLOR_WHITE;
-    ctx.font = `600 ${fontSize}px "Segoe UI", sans-serif`;
+    //ctx.font = `600 ${fontSize}px "Segoe UI", sans-serif`;
+    ctx.font = `500 ${fontSize}px "Aldrich", sans-serif`;
     ctx.textBaseline = 'top';
 
     const paddingX = 50 * scale;
@@ -291,7 +292,8 @@ recordVideoBtn.addEventListener('click', () => {
     recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
         const link = document.createElement('a');
-        link.download = 'GS_Notes.webm'; link.href = URL.createObjectURL(blob); link.click();
+        link.download = podcastSelect.selectedOptions[0].dataset.pod+'_Notes.webm';
+        link.href = URL.createObjectURL(blob); link.click();
         statusMsg.textContent = 'Vídeo descarregado!'; statusMsg.style.display = 'block';
         resetButtons(); drawNotes(1, 1);
     };

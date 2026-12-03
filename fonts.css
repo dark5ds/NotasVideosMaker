@@ -1,0 +1,27 @@
+@font-face {
+  font-family: 'Aldrich';
+  src: url('fonts/Aldrich-Regular.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Aldrich';
+  src: url('fonts/Aldrich-Bold.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Aldrich';
+  src: url('fonts/Aldrich-Italic.woff') format('woff');
+  font-weight: normal;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Aldrich';
+  src: url('fonts/Aldrich-BoldItalic.woff') format('woff');
+  font-weight: bold;
+  font-style: italic;
+}
