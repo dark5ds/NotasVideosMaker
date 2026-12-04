@@ -12,7 +12,9 @@ let COLOR_YELLOW = '#faba09';
 let COLOR_WHITE = '#ffffff';        
 let LOGO_PATH = 'logo/logo.png';
 
-const ANIM_DURATION_MS = 5000; 
+const BOX_EXIT_START_MS = 5000;
+const BOX_EXIT_DURATION_MS = 1000;
+const ANIM_DURATION_MS = BOX_EXIT_START_MS + BOX_EXIT_DURATION_MS;
 
 const THEMES = {
     default: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png' },
@@ -70,6 +72,7 @@ function hexToRgba(hex, alpha) {
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
 function roundRect(ctx, x, y, width, height, radius) {
+    radius = Math.max(0, Math.min(radius, width / 2, height / 2));
     ctx.beginPath();
     ctx.moveTo(x + radius, y);
     ctx.lineTo(x + width - radius, y);
@@ -77,11 +80,24 @@ function roundRect(ctx, x, y, width, height, radius) {
     ctx.lineTo(x + width, y + height - radius);
     ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
     ctx.lineTo(x + radius, y + height);
-    ctx.quadraticCurveTo(x, y + height, x + radius, y + height - radius);
-    ctx.lineTo(x, y, x + radius, y);
-    ctx.quadraticCurveTo(x, y, x + radius, y + radius);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
     ctx.closePath();
 }
+// function roundRect(ctx, x, y, width, height, radius) {
+//     ctx.beginPath();
+//     ctx.moveTo(x + radius, y);
+//     ctx.lineTo(x + width - radius, y);
+//     ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+//     ctx.lineTo(x + width, y + height - radius);
+//     ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+//     ctx.lineTo(x + radius, y + height);
+//     ctx.quadraticCurveTo(x, y + height, x + radius, y + height - radius);
+//     ctx.lineTo(x, y, x + radius, y);
+//     ctx.quadraticCurveTo(x, y, x + radius, y + radius);
+//     ctx.closePath();
+// }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
     const words = text.split(' ');
@@ -146,6 +162,9 @@ function getAnimationProgress(elapsedMs) {
     } else if (elapsedMs < 4000) {
         boxProgress = 1;
         textProgress = easeOutCubic((elapsedMs - 1000) / 3000);
+    } else if (elapsedMs >= BOX_EXIT_START_MS) {
+        const exitProgress = Math.min((elapsedMs - BOX_EXIT_START_MS) / BOX_EXIT_DURATION_MS, 1);
+        boxProgress = 1 - exitProgress ** 3;
     }
     return { boxProgress, textProgress };
 }
@@ -177,7 +196,7 @@ function drawNotes(boxProgress, textProgress) {
     
     // USAMOS A COR DARK DO TEMA COM TRANSPARÊNCIA PARA O EFEITO GLASS
     ctx.fillStyle = hexToRgba(COLOR_BLUE_DARK, 0.75); 
-    roundRect(ctx, marginX, currentY, boxWidth, boxHeight, 25 * scale);
+    roundRect(ctx, marginX, currentY, boxWidth, boxHeight, 50*scale);
     ctx.fill();
     
     // Borda fina elegante (Glass look)
@@ -189,6 +208,7 @@ function drawNotes(boxProgress, textProgress) {
     // 2. Detalhe de Cor (Accent Stripe) - Usa o amarelo do tema
     ctx.fillStyle = COLOR_YELLOW;
     roundRect(ctx, marginX, currentY, 15 * scale, boxHeight, 25 * scale);
+    //ctx.fillRect(marginX, currentY, 15, boxHeight);
     ctx.fill();
 
     // 3. Texto (Typewriter)
@@ -306,7 +326,10 @@ recordVideoBtn.addEventListener('click', () => {
             const prog = getAnimationProgress(now - startTime);
             drawNotes(prog.boxProgress, prog.textProgress);
             requestAnimationFrame(recordStep);
-        } else { recorder.stop(); }
+        } else {
+            drawNotes(0, 1);
+            requestAnimationFrame(() => recorder.stop());
+        }
     }
     requestAnimationFrame(recordStep);
 });
