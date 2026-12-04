@@ -15,13 +15,14 @@ let LOGO_PATH = 'logo/logo.png';
 const BOX_EXIT_START_MS = 5000;
 const BOX_EXIT_DURATION_MS = 1000;
 const ANIM_DURATION_MS = BOX_EXIT_START_MS + BOX_EXIT_DURATION_MS;
+const SHOW_LOGO = false;
 
 const THEMES = {
     default: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png' },
     gs_podcast: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/GS-Pod-Logo.png' },
     fora_consola: { blue: '#000000', dark: '#094060', yellow: '#f3b509', white: '#faba09', logo: 'logo/ForaDaConsola-logo.png' },
     ficha_tecnica: { blue: '#ffffff', dark: '#eeeeee', yellow: '#faba09', white: '#333333', logo: 'logo/FichaTecnica-logo.png' },
-    ntsc: { blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#337032', logo: 'logo/NTSC-logo.png' },
+    ntsc: { blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#FFFFFF', logo: 'logo/NTSC-logo.png' },
     discussio_dorayakis: { blue: '#f6e7d5', dark: '#dbae97', yellow: '#432a19', white: '#432a19', logo: 'logo/DD-logo.png' }
 };
 
@@ -235,7 +236,7 @@ function drawNotes(boxProgress, textProgress) {
     ctx.globalAlpha = 1.0;
 
     // 4. Logo
-    if (cachedLogoCanvas) {
+    if (SHOW_LOGO && cachedLogoCanvas) {
         const logoSize = 80 * scale;
         const logoX = marginX + boxWidth - logoSize - 30 * scale;
         const logoY = currentY + (boxHeight/2) - (logoSize/2);
